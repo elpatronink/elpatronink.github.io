@@ -1,6 +1,6 @@
 # El Patron Ink: Kunden-App und Studio-App
 
-**Stand:** Datenbank läuft in Erics Supabase-Projekt (Tabellen `tt_…`, getrennt von der Immo-App), `config.js` ist ausgefüllt.
+**Stand:** Datenbank läuft im eigenen Supabase-Projekt nhbkcfrmoodvpdnonmld (Frankfurt), `config.js` ist ausgefüllt.
 Online über GitHub Pages: Kunden-App `https://ericwarnken1-star.github.io/elpatronink/`, Studio-App `https://ericwarnken1-star.github.io/elpatronink/studio/`.
 Kunden bekommen die App am einfachsten über den Link mit `?app` am Ende: Dann öffnet sich sofort die Installations-Anleitung (z. B. für den Instagram-Profil-Link).
 
