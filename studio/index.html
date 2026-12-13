@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio · El Patron Ink</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0c0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/studio-192.png">
+<link rel="apple-touch-icon" href="../icons/studio-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EP Studio">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Cinzel:wght@600&family=Inter:wght@400;600;700&family=Lora:wght@400;600;700&family=Manrope:wght@400;600;700&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:wght@600&family=Rye&family=Space+Grotesk:wght@400;600;700&family=UnifrakturMaguntia&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/app.css">
+<style>
+.sbar{display:flex;align-items:center;gap:12px;padding:14px 0}
+.sbar .logo{width:44px;height:44px;flex:none;border-radius:var(--r);object-fit:contain}
+.sbar h1{font-size:24px}
+/* Wochenkalender */
+.wk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.wk-h h3{margin-right:auto}
+.wk{display:grid;grid-template-columns:44px repeat(var(--cols),minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.wk .dh{padding:8px 4px;text-align:center;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);cursor:pointer}
+.wk .dh small{display:block;color:var(--mut);font-weight:600}
+.wk .dh.today{color:var(--acc)}
+.wk .tc{position:relative;border-left:1px solid var(--line)}
+.wk .tc.closed{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--ink) 6%,transparent) 8px 9px)}
+.wk .ax{position:relative}.wk .ax span{position:absolute;right:6px;font-size:12px;color:var(--mut);transform:translateY(-50%)}
+.wk .hl{position:absolute;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.wk .open{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.ev{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:3px;right:3px;border-radius:calc(var(--r)*.6);padding:3px 6px;font-size:12px;line-height:1.3;overflow:hidden;border-left:4px solid;background:var(--card2)}
+.ev b{display:block;font-size:13px}
+.ev.neu{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 22%,var(--card))}
+.ev.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.ev.done{border-color:#7fa8d8;opacity:.7}
+.ev.sel{outline:2px solid var(--acc)}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--acc);z-index:2}
+.daychips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.daychips button{all:unset;cursor:pointer;flex:none;text-align:center;padding:6px 10px;border-radius:var(--r);border:1px solid var(--line);font-weight:700;min-width:44px}
+.daychips button small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.daychips button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}.daychips button.on small{color:inherit}
+/* Design-Editor */
+.dz{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:start}
+.pv{position:sticky;top:12px}
+.phone{width:390px;height:760px;max-width:100%;border:10px solid #000;border-radius:38px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.phone iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-width:980px){.dz{grid-template-columns:1fr}.pv{position:static;display:flex;justify-content:center}.phone{height:640px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 12px;min-height:40px;border-radius:var(--r);border:1px solid var(--line);font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.seg button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.fs{border:1px solid var(--line);border-radius:var(--r);padding:4px 16px 16px;margin:0 0 16px}
+.fs legend{font-weight:700;padding:0 6px;font-family:var(--hf);font-size:18px}
+.colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.colors label{display:flex;gap:8px;align-items:center;margin:0;font-weight:600}
+.secrow{display:grid;grid-template-columns:28px minmax(0,1fr) 40px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.preset{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;display:flex;gap:6px;align-items:center;font-weight:600;font-size:14px}
+.preset i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.4)}
+.trow{display:grid;grid-template-columns:minmax(0,2fr) 100px minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:10px}
+.hrow{display:grid;grid-template-columns:120px 34px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.savebar{position:sticky;bottom:72px;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px;z-index:3}
+.gm{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gm .card{padding:8px}.gm img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:calc(var(--r)*.7);display:block}
+.gm input{min-height:38px;padding:6px 8px;font-size:15px;margin-top:6px}
+.login{max-width:380px;margin:8vh auto}
+@media(max-width:600px){.trow{grid-template-columns:1fr 90px 44px}.trow .dep{grid-column:1/3}.hrow{grid-template-columns:86px 30px 1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="head"><div class="wrap sbar" id="sbar"></div><div class="wrap"><nav class="nav" id="nav" aria-label="Bereiche"></nav></div></header>
+<main class="wrap" id="app"><p class="mut">Lade …</p></main>
+<div id="toast" role="status"></div>
+<div id="lb"><img alt="Bild in groß"></div>
+<script src="../config.js"></script>
+<script src="../shared/supabase.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/qrcode.min.js"></script>
+<script src="../shared/install.js"></script>
+<script>
+{
+const {$,esc,pad,pd,ymd,tm,hm,durL,dateL,dateLL,safeImg,merge,applyTheme,logoHtml,toast,shrink,API,freeSlots,chat,code6,WD,WDL,MO,MOL,STL,PRESETS,HFONTS,BFONTS,SEC}=TT;
+const app=$("#app");
+const S={cfg:merge(),bk:[],gal:null,me:null,draft:null};
+const TABS=[["kalender","Kalender",'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'],
+ ["anfragen","Anfragen",'<path d="M4 5h16v11H8l-4 4z"/>'],["galerie","Galerie",'<path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/>'],
+ ["einstellungen","Zeiten & Arten",'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'],["design","Design",'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>']];
+const cur=()=>{const h=location.hash.slice(1);return TABS.find(t=>t[0]===h)?h:"kalender"};
+const neuCount=()=>S.bk.filter(b=>b.status==="neu").length;
+function chrome(){applyTheme(S.cfg,{nav:"unten"});
+  $("#sbar").innerHTML=logoHtml(S.cfg)+`<div style="flex:1"><h1>${esc(S.cfg.name)}</h1><span class="mut small">Studio-App${API.live?"":" · Demo-Modus"}</span></div>`+(TTInstall.standalone()?"":'<button class="btn ghost sm" data-getapp>App aufs Handy</button>')+(S.me?'<a class="btn ghost sm" href="../index.html">Kunden-App</a><button class="btn ghost sm" id="out">Abmelden</button>':"");
+  if($("#out"))$("#out").onclick=async()=>{await API.signOut();S.me=null;start()};
+  $("#nav").innerHTML=S.me?TABS.map(([k,l,i])=>`<a href="#${k}" class="${cur()===k?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${i}</svg><span>${l}${k==="anfragen"&&neuCount()?` <span class="badge">${neuCount()}</span>`:""}</span></a>`).join(""):""}
+function route(){if(!S.me)return;if(!["design","einstellungen"].includes(cur()))S.draft=null;chrome();({kalender:vKal,anfragen:vAnf,galerie:vGal,einstellungen:vSet,design:vDesign})[cur()]()}
+addEventListener("hashchange",()=>{if(S.draft&&!confirmLeave())return;route();scrollTo(0,0)});
+function confirmLeave(){if(S.dirty){toast("Ungespeicherte Änderungen wurden verworfen.");S.dirty=false}return true}
+
+/* ---------- Anmeldung ---------- */
+function vLogin(err){chrome();app.innerHTML=`<div class="login card"><h2>Studio-Anmeldung</h2>${API.live?"":'<p class="mut small">Demo-Modus: Es ist noch keine Datenbank verbunden. Jede Eingabe funktioniert, die Daten bleiben in diesem Browser.</p>'}
+  <form id="lf"><label for="le">E-Mail</label><input id="le" type="email" autocomplete="username"><label for="lp">Passwort</label><input id="lp" type="password" autocomplete="current-password">
+  ${err?`<p style="color:var(--acc)">${esc(err)}</p>`:""}<p><button class="btn" style="width:100%">Anmelden</button></p></form></div>${TTInstall.standalone()?"":`<p class="mut small" style="text-align:center;max-width:380px;margin:-4vh auto 0">Tipp: Installiere die Studio-App auf deinem Handy, dann hast du Termine und Anfragen immer dabei. <a href="#" data-getapp>So geht’s</a></p>`}`;
+  $("#lf").onsubmit=async e=>{e.preventDefault();try{const s=await API.signIn($("#le").value.trim(),$("#lp").value);if(!s||!s.admin){await API.signOut();vLogin("Dieses Konto ist nicht als Studio freigeschaltet.");return}S.me=s;await loadAll();route()}catch(x){vLogin("Anmeldung fehlgeschlagen. E-Mail oder Passwort prüfen.")}}}
+
+/* ---------- Daten ---------- */
+async function loadBk(){try{S.bk=await API.bookings();chrome();const v=cur();if(v==="kalender"&&!busyUI())drawKal();if(v==="anfragen"&&!busyUI())drawAnf()}catch(e){toast("Termine konnten nicht geladen werden.")}}
+const busyUI=()=>{const a=document.activeElement;return a&&app.contains(a)&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT")};
+async function loadAll(){try{S.cfg=await API.getConfig()}catch(e){}await loadBk()}
+const byId=id=>S.bk.find(b=>b.id===id);
+async function setStatus(id,st){try{await API.updateBooking(id,{status:st});const b=byId(id);if(b)b.status=st;toast("Status: "+STL[st]);chrome();return true}catch(e){toast("Ändern fehlgeschlagen: "+e.message);return false}}
+
+/* Detailkarte für einen Termin (Kalender und Anfragen) */
+function detail(el,b,after){const r=[["Name",b.name],["E-Mail",b.email],["Telefon",b.phone],["Größe",b.size],["Stelle",b.place],["Idee",b.idea],["Code",b.id]].filter(x=>x[1]);
+  el.innerHTML=`<div class="card fade"><div class="row"><h3>${esc(b.type_name)}</h3><span class="sp"></span><span class="pill st-${esc(b.status)}">${esc(STL[b.status]||b.status)}</span></div>
+  <p style="margin:6px 0 0"><b>${esc(dateLL(b.date))} · ${esc(b.time)}–${esc(hm(tm(b.time)+(+b.dur||60)))} Uhr</b></p>
+  <div class="small" style="margin-top:8px">${r.map(([k,v])=>`<div><span class="mut">${k}:</span> ${k==="E-Mail"?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:k==="Telefon"?`<a href="tel:${esc(v)}">${esc(v)}</a>`:esc(v)}</div>`).join("")}</div>
+  <label for="nt">Interne Notiz (sieht nur das Studio)</label><textarea id="nt" style="min-height:60px">${esc(b.note||"")}</textarea>
+  <div class="row" style="margin-top:10px">${b.status!=="ok"&&b.status!=="done"?'<button class="btn sm" data-s="ok">Bestätigen</button>':""}${b.status!=="storno"&&b.status!=="done"?'<button class="btn sm ghost" data-s="storno">Absagen</button>':""}${b.status==="ok"?'<button class="btn sm ghost" data-s="done">Erledigt</button>':""}${b.status==="storno"?'<button class="btn sm ghost" data-s="neu">Wieder öffnen</button>':""}<span class="sp"></span><button class="btn sm ghost" id="del">Löschen</button></div>
+  ${b.email?'<div class="chat" id="dchat"></div>':""}</div>`;
+  el.querySelectorAll("[data-s]").forEach(x=>x.onclick=async()=>{if(await setStatus(b.id,x.dataset.s))after()});
+  const nt=el.querySelector("#nt");nt.onchange=async()=>{try{await API.updateBooking(b.id,{note:nt.value});b.note=nt.value;toast("Notiz gespeichert.")}catch(e){toast("Notiz nicht gespeichert.")}};
+  const del=el.querySelector("#del");del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Wirklich löschen?";return}try{await API.deleteBooking(b.id);S.bk=S.bk.filter(x=>x.id!==b.id);toast("Gelöscht.");K.sel=null;A.open=null;chrome();after()}catch(e){toast("Löschen fehlgeschlagen.")}};
+  if(b.email)chat(el.querySelector("#dchat"),{who:"studio",studioName:S.cfg.name,load:()=>API.messages(b.id),send:(t,i)=>API.addMessage(b.id,t,i)})}
+
+/* ---------- Kalender ---------- */
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const K={start:monday(new Date()),day:ymd(new Date()),sel:null,add:false};
+function vKal(){app.innerHTML='<div id="kal"></div><div id="kdet" style="margin-top:16px"></div>';drawKal()}
+function drawKal(){const el=$("#kal");if(!el)return;const c=S.cfg,narrow=innerWidth<760;
+  const ds=[...Array(7)].map((_,i)=>{const d=new Date(K.start);d.setDate(d.getDate()+i);return ymd(d)});
+  if(!ds.includes(K.day))K.day=ds[0];
+  const cols=narrow?[K.day]:ds;
+  const on=Object.values(c.hours).filter(h=>h.on);let a=Math.min(...on.map(h=>tm(h.from)),600),z=Math.max(...on.map(h=>tm(h.to)),1080);
+  for(const b of S.bk.filter(b=>cols.includes(b.date)&&b.status!=="storno")){a=Math.min(a,tm(b.time));z=Math.max(z,tm(b.time)+ +b.dur)}
+  a=Math.floor(a/60)*60;z=Math.ceil(z/60)*60;const k=narrow?1.1:.9,H=(z-a)*k;
+  const end=new Date(K.start);end.setDate(end.getDate()+6);const today=ymd(new Date());
+  const wkLabel=`${K.start.getDate()}. ${MO[K.start.getMonth()]} – ${end.getDate()}. ${MO[end.getMonth()]} ${end.getFullYear()}`;
+  let axis='<div class="ax" style="height:'+H+'px">';for(let t=a+60;t<z;t+=60)axis+=`<span style="top:${(t-a)*k}px">${t/60}</span>`;axis+="</div>";
+  const col=d=>{const dd=pd(d),h=c.hours[dd.getDay()],closed=!h.on||c.blocked.includes(d);let s=`<div class="tc${closed?" closed":""}" style="height:${H}px">`;
+    for(let t=a+60;t<z;t+=60)s+=`<div class="hl" style="top:${(t-a)*k}px"></div>`;
+    if(!closed)s+=`<div class="open" style="top:${(tm(h.from)-a)*k}px;height:${(tm(h.to)-tm(h.from))*k}px"></div>`;
+    if(d===today){const n=new Date(),m=n.getHours()*60+n.getMinutes();if(m>a&&m<z)s+=`<div class="now" style="top:${(m-a)*k}px"></div>`}
+    for(const b of S.bk.filter(b=>b.date===d&&b.status!=="storno"))s+=`<button class="ev ${esc(b.status)}${K.sel===b.id?" sel":""}" data-id="${esc(b.id)}" style="top:${(tm(b.time)-a)*k}px;height:${Math.max(22,(+b.dur)*k-2)}px"><b>${esc(b.time)} ${esc(b.name)}</b>${esc(b.type_name)}</button>`;
+    return s+"</div>"};
+  const wkCount=S.bk.filter(b=>ds.includes(b.date)&&b.status!=="storno").length;
+  el.innerHTML=`<div class="wk-h"><h3>${wkLabel}</h3><button class="btn ghost sm" id="kp" aria-label="Vorige Woche">‹</button><button class="btn ghost sm" id="kt">Heute</button><button class="btn ghost sm" id="kn" aria-label="Nächste Woche">›</button><button class="btn sm" id="kadd">Termin eintragen</button></div>
+  ${narrow?`<div class="daychips">${ds.map(d=>{const x=pd(d),n=S.bk.filter(b=>b.date===d&&b.status!=="storno").length;return`<button data-day="${d}" class="${d===K.day?"on":""}">${WD[x.getDay()]}<small>${x.getDate()}.${n?" · "+n:""}</small></button>`}).join("")}</div>`:""}
+  <div class="wk" style="--cols:${cols.length}"><div style="border-bottom:1px solid var(--line)"></div>${cols.map(d=>{const x=pd(d);return`<div class="dh${d===today?" today":""}" data-day="${d}">${narrow?WDL[x.getDay()]:WD[x.getDay()]} ${x.getDate()}.<small>${c.blocked.includes(d)?"geschlossen":S.bk.filter(b=>b.date===d&&b.status!=="storno").length+" Termine"}</small></div>`}).join("")}${axis}${cols.map(col).join("")}</div>
+  <div class="row small mut" style="margin-top:8px"><span>${wkCount} Termine diese Woche</span><span class="sp"></span><span style="color:var(--warn)">■ angefragt</span><span style="color:var(--ok)">■ bestätigt</span><button class="btn ghost sm" id="kblk">${c.blocked.includes(K.day)?"Tag wieder öffnen":"Ausgewählten Tag schließen"}</button></div>`;
+  const mv=n=>{K.start.setDate(K.start.getDate()+n);K.day=ymd(new Date(K.start));drawKal()};
+  $("#kp").onclick=()=>mv(-7);$("#kn").onclick=()=>mv(7);$("#kt").onclick=()=>{K.start=monday(new Date());K.day=ymd(new Date());drawKal()};
+  el.querySelectorAll("[data-day]").forEach(x=>x.onclick=()=>{K.day=x.dataset.day;drawKal()});
+  el.querySelectorAll(".ev").forEach(x=>x.onclick=()=>{K.sel=x.dataset.id;K.add=false;drawKal();drawKdet();$("#kdet").scrollIntoView({behavior:"smooth",block:"start"})});
+  $("#kadd").onclick=()=>{K.add=true;K.sel=null;drawKdet();$("#kdet").scrollIntoView({behavior:"smooth"})};
+  $("#kblk").onclick=async()=>{const c2=structuredClone(S.cfg);c2.blocked=c2.blocked.includes(K.day)?c2.blocked.filter(x=>x!==K.day):[...c2.blocked,K.day];try{await API.saveConfig(c2);S.cfg=merge(c2);toast(c2.blocked.includes(K.day)?dateL(K.day)+" ist geschlossen.":dateL(K.day)+" ist wieder offen.");drawKal()}catch(e){toast("Speichern fehlgeschlagen.")}};
+  if(!narrow)el.querySelectorAll(".dh").forEach(x=>x.classList.toggle("on",x.dataset.day===K.day))}
+function drawKdet(){const el=$("#kdet");if(!el)return;
+  if(K.add){const c=S.cfg;el.innerHTML=`<div class="card fade"><h3>Termin eintragen</h3><p class="mut small">Für Termine per Telefon, Instagram oder vor Ort. Ist direkt bestätigt und blockiert die Zeit.</p>
+    <div class="g2"><div><label for="ma">Terminart</label><select id="ma">${c.types.map(t=>`<option value="${esc(t.id)}">${esc(t.name)} (${esc(durL(+t.dur))})</option>`).join("")}<option value="_block">Blocker (keine Kundschaft)</option></select></div>
+    <div><label for="mdur">Dauer (Minuten)</label><input id="mdur" type="number" min="15" step="15" value="${esc(c.types[0].dur)}"></div>
+    <div><label for="md">Datum</label><input id="md" type="date" value="${esc(K.day)}"></div><div><label for="mt">Uhrzeit</label><input id="mt" type="time" step="900" value="12:00"></div>
+    <div><label for="mn">Name</label><input id="mn"></div><div><label for="me">E-Mail (für Code und Entwürfe)</label><input id="me" type="email"></div>
+    <div><label for="mph">Telefon</label><input id="mph" type="tel"></div><div><label for="mi">Idee / Notiz</label><input id="mi"></div></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="msave">Eintragen</button><button class="btn ghost" id="mx">Abbrechen</button></div></div>`;
+    $("#ma").onchange=()=>{const t=c.types.find(x=>x.id===$("#ma").value);$("#mdur").value=t?t.dur:60};
+    $("#mx").onclick=()=>{K.add=false;el.innerHTML=""};
+    $("#msave").onclick=async()=>{const ty=$("#ma").value,t=c.types.find(x=>x.id===ty),blk=ty==="_block",d=$("#md").value,tt=$("#mt").value,du=Math.max(15,+$("#mdur").value||60);
+      if(!d||!tt){toast("Datum und Uhrzeit fehlen.");return}const nm=$("#mn").value.trim()||(blk?"Blocker":"");if(!nm){toast("Bitte einen Namen eintragen.");return}
+      const busy=S.bk.filter(b=>b.status==="neu"||b.status==="ok");if(busy.some(b=>b.date===d&&tm(b.time)<tm(tt)+du&&tm(tt)<tm(b.time)+ +b.dur))toast("Achtung: überschneidet sich mit einem anderen Termin.");
+      const b={id:code6(),type:blk?"block":ty,type_name:blk?"Blocker":t.name,date:d,time:tt,dur:du,name:nm,email:$("#me").value.trim().toLowerCase(),phone:$("#mph").value.trim(),idea:$("#mi").value.trim(),place:"",size:"",status:"ok",note:"",created_at:new Date().toISOString()};
+      if(!b.email)b.email="";try{await API.addBooking(b);S.bk.push(b);K.add=false;K.day=d;K.start=monday(pd(d));K.sel=b.id;toast("Eingetragen.");drawKal();drawKdet()}catch(e){toast("Eintragen fehlgeschlagen: "+e.message)}}
+    return}
+  const b=K.sel&&byId(K.sel);if(!b){el.innerHTML="";return}detail(el,b,()=>{drawKal();drawKdet()})}
+
+/* ---------- Anfragen ---------- */
+const A={filter:"neu",open:null};
+function vAnf(){app.innerHTML='<div id="anf"></div>';drawAnf()}
+function drawAnf(){const el=$("#anf");if(!el)return;const today=ymd(new Date());
+  const f=k=>S.bk.filter(b=>k==="alle"||(k==="kommend"?b.status==="ok"&&b.date>=today:b.status===k));
+  const L=f(A.filter).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  el.innerHTML=`<div class="tabs">${[["neu","Neue Anfragen"],["kommend","Bestätigt, kommend"],["storno","Abgesagt"],["alle","Alle"]].map(([k,l])=>`<button data-f="${k}" class="${A.filter===k?"on":""}">${l} (${f(k).length})</button>`).join("")}<button id="rl" class="sp" style="flex:none;margin-left:auto">Aktualisieren</button></div><div id="al"></div>`;
+  el.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{A.filter=x.dataset.f;A.open=null;drawAnf()});$("#rl").onclick=()=>loadBk().then(()=>toast("Aktualisiert."));
+  const al=$("#al");if(!L.length){al.innerHTML='<div class="empty">'+(A.filter==="neu"?"Keine neuen Anfragen. Sobald jemand bucht, erscheint die Anfrage hier.":"Hier ist gerade nichts.")+"</div>";return}
+  let last="";al.innerHTML=L.map(b=>{const h=b.date!==last?`<div class="mut small" style="font-weight:700;margin:18px 0 6px">${esc(dateLL(b.date))}</div>`:"";last=b.date;
+    return h+(A.open===b.id?`<div id="open"></div>`:`<div class="card"><div class="row"><b>${esc(b.time)} · ${esc(b.type_name)}</b><span class="sp"></span><span class="pill st-${esc(b.status)}">${esc(STL[b.status]||b.status)}</span></div><p class="small" style="margin:4px 0 8px">${esc(b.name)}${b.idea?" · "+esc(b.idea.slice(0,90)):""}</p><div class="row">${b.status==="neu"?`<button class="btn sm" data-ok="${esc(b.id)}">Bestätigen</button>`:""}<button class="btn sm ghost" data-o="${esc(b.id)}">Details & Entwürfe</button></div></div>`)}).join("");
+  al.querySelectorAll("[data-o]").forEach(x=>x.onclick=()=>{A.open=x.dataset.o;drawAnf()});
+  al.querySelectorAll("[data-ok]").forEach(x=>x.onclick=async()=>{if(await setStatus(x.dataset.ok,"ok"))drawAnf()});
+  if(A.open&&$("#open")){const b=byId(A.open);detail($("#open"),b,drawAnf);const cl=document.createElement("button");cl.className="btn ghost sm";cl.textContent="Schließen";cl.onclick=()=>{A.open=null;drawAnf()};$("#open .row").append(cl)}}
+
+/* ---------- Galerie pflegen ---------- */
+async function vGal(){app.innerHTML=`<h2>Galerie</h2><p class="mut">Diese Bilder sehen Kunden in der App. Titel und Stil-Schlagwort (z. B. Fineline, Blackwork) sind optional; mit Schlagworten können Kunden filtern.</p>
+  <p><span class="btn filebtn">Bilder hochladen<input type="file" id="gu" accept="image/*" multiple></span> <span class="mut small" id="gp"></span></p><div id="gl"><p class="mut">Lade …</p></div>`;
+  $("#gu").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let i=0;for(const f of fs){$("#gp").textContent=`Lade hoch ${++i} von ${fs.length} …`;try{const u=await shrink(f,API.live?1400:700);await API.galleryAdd(u,"","")}catch(x){toast("Ein Bild konnte nicht hochgeladen werden: "+x.message)}}$("#gp").textContent="";await loadGal()};
+  await loadGal()}
+async function loadGal(){try{S.gal=await API.gallery()}catch(e){$("#gl").innerHTML='<div class="empty">Galerie konnte nicht geladen werden.</div>';return}drawGal()}
+function drawGal(){const el=$("#gl");if(!el)return;const g=S.gal||[];
+  if(!g.length){el.innerHTML='<div class="empty">Noch keine Bilder. Lade deine besten Arbeiten hoch.</div>';return}
+  el.innerHTML=`<div class="gm">${g.map((x,i)=>`<div class="card" data-i="${i}"><img data-zoom src="${esc(safeImg(x.url))}" alt="${esc(x.title||"Bild")}"><input data-k="title" placeholder="Titel" value="${esc(x.title)}" aria-label="Titel"><input data-k="tag" placeholder="Stil, z. B. Fineline" value="${esc(x.tag)}" aria-label="Stil"><div class="row" style="margin-top:6px"><button class="btn ghost sm" data-m="-1" aria-label="Nach vorne">◀</button><button class="btn ghost sm" data-m="1" aria-label="Nach hinten">▶</button><span class="sp"></span><button class="btn ghost sm" data-d>Löschen</button></div></div>`).join("")}</div>`;
+  el.querySelectorAll(".card").forEach(cd=>{const x=g[+cd.dataset.i];
+    cd.querySelectorAll("input").forEach(inp=>inp.onchange=async()=>{try{await API.galleryUpdate(x.id,{[inp.dataset.k]:inp.value.trim()});x[inp.dataset.k]=inp.value.trim();toast("Gespeichert.")}catch(e){toast("Nicht gespeichert.")}});
+    cd.querySelectorAll("[data-m]").forEach(bt=>bt.onclick=async()=>{const i=+cd.dataset.i,j=i+ +bt.dataset.m;if(j<0||j>=g.length)return;[g[i],g[j]]=[g[j],g[i]];try{for(let n=0;n<g.length;n++)if(g[n].sort!==n){await API.galleryUpdate(g[n].id,{sort:n});g[n].sort=n}}catch(e){toast("Reihenfolge nicht gespeichert.")}drawGal()});
+    const d=cd.querySelector("[data-d]");d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent="Sicher?";return}try{await API.galleryDelete(x);S.gal=g.filter(y=>y!==x);drawGal()}catch(e){toast("Löschen fehlgeschlagen.")}}})}
+
+/* ---------- Einstellungen: Zeiten, Terminarten, Kontakt, Texte ---------- */
+function draft(){if(!S.draft)S.draft=structuredClone(S.cfg);return S.draft}
+function saveBar(){return`<div class="savebar"><button class="btn" id="sav">Speichern</button><button class="btn ghost" id="rev">Verwerfen</button><span class="mut small" id="dirty"></span></div>`}
+function bindSave(redraw){$("#sav").onclick=async()=>{try{await API.saveConfig(structuredClone(S.draft));S.cfg=merge(S.draft);S.dirty=false;chrome();toast("Gespeichert. Kunden sehen die Änderungen ab jetzt.");$("#dirty").textContent=""}catch(e){toast("Speichern fehlgeschlagen: "+e.message)}};
+  $("#rev").onclick=()=>{S.draft=structuredClone(S.cfg);S.dirty=false;redraw()}}
+const touch=()=>{S.dirty=true;const d=$("#dirty");if(d)d.textContent="Nicht gespeicherte Änderungen";pushPreview()};
+function vSet(){const d=draft();
+  app.innerHTML=`<fieldset class="fs"><legend>Öffnungszeiten</legend>${[1,2,3,4,5,6,0].map(i=>{const h=d.hours[i];return`<div class="hrow"><span>${WDL[i]}</span><input type="checkbox" data-h="${i}" data-k="on"${h.on?" checked":""} aria-label="${WDL[i]} geöffnet"><input type="time" data-h="${i}" data-k="from" value="${esc(h.from)}" aria-label="${WDL[i]} von"${h.on?"":" disabled"}><input type="time" data-h="${i}" data-k="to" value="${esc(h.to)}" aria-label="${WDL[i]} bis"${h.on?"":" disabled"}></div>`}).join("")}
+  <div class="g2" style="margin-top:6px"><div><label for="zs">Startzeiten im Abstand von</label><select id="zs">${[15,30,60].map(v=>`<option value="${v}"${+d.step===v?" selected":""}>${v} Minuten</option>`).join("")}</select></div>
+  <div><label for="zb">Puffer nach jedem Termin (Min.)</label><input id="zb" type="number" min="0" step="5" value="${esc(d.buffer)}"></div>
+  <div><label for="zl">Frühestens buchbar in (Stunden)</label><input id="zl" type="number" min="0" value="${esc(d.lead)}"></div>
+  <div><label for="zh">Wie weit im Voraus buchbar (Tage)</label><input id="zh" type="number" min="7" max="365" value="${esc(d.horizon)}"></div></div></fieldset>
+  <fieldset class="fs"><legend>Geschlossene Tage</legend><p class="mut small">Urlaub, Feiertage, Conventions. Einzelne Tage kannst du auch direkt im Kalender schließen.</p>
+  <div class="row"><input type="date" id="zd" style="max-width:220px" aria-label="Datum"><button class="btn ghost sm" id="zadd">Tag schließen</button></div>
+  <div class="chips">${[...d.blocked].sort().filter(b=>b>=ymd(new Date())).map(b=>`<span class="chip">${esc(dateL(b))} ${esc(b.slice(0,4))}<button data-b="${esc(b)}" aria-label="Wieder öffnen">×</button></span>`).join("")||'<span class="mut small">Keine.</span>'}</div></fieldset>
+  <fieldset class="fs"><legend>Terminarten</legend><p class="mut small">Die Dauer bestimmt, welche Zeiten Kunden angeboten werden.</p>
+  ${d.types.map((t,i)=>`<div class="card" style="border:1px solid var(--line)"><div class="trow"><div><label for="tn${i}">Name</label><input id="tn${i}" data-i="${i}" data-k="name" value="${esc(t.name)}"></div><div><label for="tu${i}">Minuten</label><input id="tu${i}" type="number" min="15" step="15" data-i="${i}" data-k="dur" value="${esc(t.dur)}"></div><div class="dep"><label for="tp${i}">Preis / Anzahlung</label><input id="tp${i}" data-i="${i}" data-k="dep" value="${esc(t.dep)}"></div><button class="btn ghost sm" data-x="${i}" aria-label="Terminart löschen" style="min-height:44px">×</button></div>
+  <label for="td${i}">Beschreibung</label><input id="td${i}" data-i="${i}" data-k="desc" value="${esc(t.desc)}"></div>`).join("")}
+  <button class="btn ghost" id="tadd">Terminart hinzufügen</button></fieldset>
+  <fieldset class="fs"><legend>Studio-Infos und Kontakt</legend><label for="ia">Über uns</label><textarea id="ia" data-c="about">${esc(d.about)}</textarea>
+  <div class="g2"><div><label for="iad">Adresse</label><textarea id="iad" data-c="address" style="min-height:70px">${esc(d.address)}</textarea></div><div><label for="iph">Telefon</label><input id="iph" data-c="phone" value="${esc(d.phone)}"><label for="iem">E-Mail</label><input id="iem" data-c="contactEmail" value="${esc(d.contactEmail)}"></div>
+  <div><label for="iig">Instagram-Name</label><input id="iig" data-c="instagram" placeholder="@deinstudio" value="${esc(d.instagram)}"></div></div></fieldset>
+  <fieldset class="fs"><legend>Texte bei der Buchung</legend><label for="dc">Text nach der Buchung</label><textarea id="dc" data-c="confirm">${esc(d.confirm)}</textarea>
+  <label for="dp">Einverständnis-Text (Datenschutz)</label><textarea id="dp" data-c="privacy">${esc(d.privacy)}</textarea></fieldset>${saveBar()}`;
+  app.querySelectorAll("[data-h]").forEach(x=>x.onchange=()=>{const h=d.hours[x.dataset.h];if(x.dataset.k==="on"){h.on=x.checked;touch();vSet()}else{h[x.dataset.k]=x.value;touch()}});
+  $("#zs").onchange=e=>{d.step=+e.target.value;touch()};$("#zb").oninput=e=>{d.buffer=Math.max(0,+e.target.value||0);touch()};$("#zl").oninput=e=>{d.lead=Math.max(0,+e.target.value||0);touch()};$("#zh").oninput=e=>{d.horizon=Math.min(365,Math.max(7,+e.target.value||90));touch()};
+  $("#zadd").onclick=()=>{const v=$("#zd").value;if(v&&!d.blocked.includes(v)){d.blocked.push(v);touch();vSet()}};
+  app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{d.blocked=d.blocked.filter(x=>x!==b.dataset.b);touch();vSet()});
+  app.querySelectorAll("[data-k][data-i]").forEach(x=>x.oninput=()=>{const t=d.types[+x.dataset.i];t[x.dataset.k]=x.dataset.k==="dur"?Math.max(15,+x.value||15):x.value;touch()});
+  app.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(d.types.length<2){toast("Mindestens eine Terminart wird gebraucht.");return}d.types.splice(+b.dataset.x,1);touch();vSet()});
+  $("#tadd").onclick=()=>{d.types.push({id:"t"+Date.now().toString(36),name:"Neue Terminart",dur:60,desc:"",dep:""});touch();vSet()};
+  app.querySelectorAll("[data-c]").forEach(x=>x.oninput=()=>{d[x.dataset.c]=x.value;touch()});
+  bindSave(vSet);if(S.dirty)$("#dirty").textContent="Nicht gespeicherte Änderungen"}
+
+/* ---------- Design-Editor mit Live-Vorschau ---------- */
+let pvT=0;function pushPreview(){const f=$("#pvf");if(!f||!S.draft)return;cancelAnimationFrame(pvT);pvT=requestAnimationFrame(()=>{try{f.contentWindow.postMessage({tt_cfg:S.draft},location.origin)}catch(e){}})}
+const seg=(k,opts)=>`<div class="seg" data-seg="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" class="${String(S.draft[k])===String(v)?"on":""}">${l}</button>`).join("")}</div>`;
+function vDesign(){const d=draft();
+  app.innerHTML=`<div class="dz"><div id="dctl"></div><div class="pv"><div><div class="phone"><iframe id="pvf" title="Vorschau der Kunden-App" src="../index.html?preview=1"></iframe></div><p class="mut small" style="text-align:center">Live-Vorschau der Kunden-App</p></div></div></div>`;
+  $("#pvf").onload=pushPreview;drawDesign()}
+function drawDesign(){const d=S.draft,el=$("#dctl");if(!el)return;
+  el.innerHTML=`<fieldset class="fs"><legend>Fertige Stile</legend><div class="row">${Object.entries(PRESETS).map(([n,p])=>`<button class="preset" data-p="${esc(n)}"><i style="background:${p.bg}"></i><i style="background:${p.acc}"></i>${esc(n)}</button>`).join("")}</div><p class="mut small" style="margin-bottom:0">Ein Stil setzt Farben und Schriften. Danach kannst du alles einzeln anpassen.</p></fieldset>
+  <fieldset class="fs"><legend>Farben</legend><div class="colors">${[["bg","Hintergrund"],["surface","Flächen und Karten"],["ink","Schrift"],["acc","Akzent und Knöpfe"]].map(([k,l])=>`<label><input type="color" data-col="${k}" value="${esc(d[k])}">${l}</label>`).join("")}</div></fieldset>
+  <fieldset class="fs"><legend>Schriften</legend><div class="g2"><div><label for="hf">Überschriften</label><select id="hf">${HFONTS.map(f=>`<option${f===d.headFont?" selected":""} style="font-family:'${f}'">${f}</option>`).join("")}</select></div>
+  <div><label for="bf">Fließtext</label><select id="bf">${BFONTS.map(f=>`<option${f===d.bodyFont?" selected":""}>${f}</option>`).join("")}</select></div></div></fieldset>
+  <fieldset class="fs"><legend>Kopfbereich und Logo</legend><label>Anordnung</label>${seg("header",[["links","Logo links"],["mitte","Mittig"],["banner","Banner mit Titelbild"]])}
+  <div class="row" style="margin-top:12px">${safeImg(d.logo)?`<img src="${esc(safeImg(d.logo))}" alt="Logo" style="height:48px;border-radius:var(--r)">`:'<span class="mut small">Noch kein Logo.</span>'}<span class="btn ghost sm filebtn">Logo hochladen<input type="file" accept="image/*" id="dl"></span>${d.logo?'<button class="btn ghost sm" id="dlx">Entfernen</button>':""}</div>
+  <label for="ls">Logo-Größe</label><input type="range" id="ls" min="40" max="140" value="${esc(d.logoSize)}">
+  ${d.header==="banner"?`<div class="row" style="margin-top:12px">${safeImg(d.cover)?`<img src="${esc(safeImg(d.cover))}" alt="Titelbild" style="height:48px;border-radius:var(--r)">`:'<span class="mut small">Noch kein Titelbild, es wird ein Farbverlauf gezeigt.</span>'}<span class="btn ghost sm filebtn">Titelbild hochladen<input type="file" accept="image/*" id="dcv"></span>${d.cover?'<button class="btn ghost sm" id="dcx">Entfernen</button>':""}</div>`:""}
+  <div class="g2"><div><label for="dn">Studioname</label><input id="dn" data-c="name" value="${esc(d.name)}"></div><div><label for="dt">Untertitel</label><input id="dt" data-c="tagline" value="${esc(d.tagline)}"></div></div>
+  <label for="di">Begrüßungstext über der Buchung</label><textarea id="di" data-c="intro">${esc(d.intro)}</textarea></fieldset>
+  <fieldset class="fs"><legend>Aufbau der App</legend><label>Navigation</label>${seg("nav",[["unten","Leiste unten (wie eine App)"],["oben","Reiter oben"]])}
+  <label>Bereiche, Reihenfolge und Namen</label><p class="mut small" style="margin:0 0 8px">Der oberste eingeschaltete Bereich ist die Startseite.</p>
+  ${d.sections.map((s,i)=>`<div class="secrow"><input type="checkbox" data-son="${i}"${s.on?" checked":""} aria-label="${esc(SEC[s.k])} anzeigen"><input data-lab="${esc(s.k)}" value="${esc(d.labels[s.k])}" aria-label="Name für ${esc(SEC[s.k])}"><button class="btn ghost sm" data-up="${i}" aria-label="Nach oben" ${i?"":"disabled"}>▲</button><button class="btn ghost sm" data-dn="${i}" aria-label="Nach unten" ${i<d.sections.length-1?"":"disabled"}>▼</button></div>`).join("")}
+  <label>Terminarten anzeigen als</label>${seg("typeLayout",[["kacheln","Kacheln"],["liste","Liste"]])}
+  <label>Galerie-Spalten (Computer)</label>${seg("galleryCols",[[2,"2"],[3,"3"],[4,"4"]])}</fieldset>
+  <fieldset class="fs"><legend>Gestaltung</legend><label>Karten</label>${seg("cardStyle",[["flach","Flächig"],["rahmen","Mit Rahmen"],["schatten","Mit Schatten"]])}
+  <label>Abstände</label>${seg("density",[["kompakt","Kompakt"],["normal","Normal"],["luftig","Luftig"]])}
+  <label for="rd">Ecken: <span id="rdv">${esc(d.radius)} px</span></label><input type="range" id="rd" min="0" max="24" value="${esc(d.radius)}"></fieldset>${saveBar()}`;
+  const re=()=>{touch();drawDesign()};
+  el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{Object.assign(d,PRESETS[b.dataset.p]);re()});
+  el.querySelectorAll("[data-col]").forEach(x=>x.oninput=()=>{d[x.dataset.col]=x.value;touch()});
+  $("#hf").onchange=e=>{d.headFont=e.target.value;touch()};$("#bf").onchange=e=>{d.bodyFont=e.target.value;touch()};
+  el.querySelectorAll("[data-seg]").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=g.dataset.seg;d[k]=k==="galleryCols"?+b.dataset.v:b.dataset.v;re()}));
+  el.querySelectorAll("[data-c]").forEach(x=>x.oninput=()=>{d[x.dataset.c]=x.value;touch()});
+  $("#ls").oninput=e=>{d.logoSize=+e.target.value;touch()};$("#rd").oninput=e=>{d.radius=+e.target.value;$("#rdv").textContent=d.radius+" px";touch()};
+  $("#dl").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{d.logo=await shrink(f,280,"image/png");re()}catch(x){toast("Logo konnte nicht gelesen werden.")}};
+  if($("#dlx"))$("#dlx").onclick=()=>{d.logo="";re()};
+  if($("#dcv"))$("#dcv").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{d.cover=await shrink(f,1400);re()}catch(x){toast("Bild konnte nicht gelesen werden.")}};
+  if($("#dcx"))$("#dcx").onclick=()=>{d.cover="";re()};
+  el.querySelectorAll("[data-son]").forEach(x=>x.onchange=()=>{d.sections[+x.dataset.son].on=x.checked;if(!d.sections.some(s=>s.on)){d.sections[+x.dataset.son].on=true;toast("Mindestens ein Bereich muss sichtbar sein.")}re()});
+  el.querySelectorAll("[data-lab]").forEach(x=>x.oninput=()=>{d.labels[x.dataset.lab]=x.value||SEC[x.dataset.lab];touch()});
+  el.querySelectorAll("[data-up],[data-dn]").forEach(b=>b.onclick=()=>{const i=+(b.dataset.up??b.dataset.dn),j=b.dataset.up!==undefined?i-1:i+1;[d.sections[i],d.sections[j]]=[d.sections[j],d.sections[i]];re()});
+  bindSave(()=>{drawDesign();pushPreview()});if(S.dirty)$("#dirty").textContent="Nicht gespeicherte Änderungen"}
+
+/* ---------- Start ---------- */
+async function start(){try{S.cfg=await API.getConfig()}catch(e){}applyTheme(S.cfg,{nav:"unten"});
+  let s=null;try{s=await API.session()}catch(e){}
+  if(!s||!s.admin){S.me=null;vLogin(s&&!s.admin?"Dieses Konto ist nicht als Studio freigeschaltet.":"");return}
+  S.me=s;await loadBk();route()}
+setInterval(()=>{if(S.me&&!document.hidden)loadBk()},45000);
+document.addEventListener("visibilitychange",()=>{if(S.me&&!document.hidden)loadBk()});
+addEventListener("resize",()=>{if(S.me&&cur()==="kalender"&&!busyUI()){clearTimeout(window._rz);window._rz=setTimeout(drawKal,150)}});
+start();TT.registerSW("../sw.js");TTInstall.setup({appName:"Studio-App",url:location.origin+location.pathname});document.addEventListener("click",e=>{if(e.target.closest("[data-getapp]")){e.preventDefault();TTInstall.open()}});
+}
+</script>
+</body>
+</html>

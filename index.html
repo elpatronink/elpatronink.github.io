@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Patron Ink · Tattoo-Termine</title>
+<meta name="description" content="El Patron Ink: Tattoo-Termin online anfragen. Freie Zeit im Kalender aussuchen, Idee und Vorlagen schicken. Auch als App fürs Handy.">
+<meta property="og:title" content="El Patron Ink · Tattoo-Termine">
+<meta property="og:description" content="Freien Termin aussuchen, Idee schicken, fertig. Auch als App fürs Handy.">
+<meta property="og:image" content="icons/kunde-512.png">
+<meta name="theme-color" content="#0e0c0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/kunde-192.png">
+<link rel="apple-touch-icon" href="icons/kunde-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="El Patron">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Cinzel:wght@600&family=Inter:wght@400;600;700&family=Lora:wght@400;600;700&family=Manrope:wght@400;600;700&family=Permanent+Marker&family=Pirata+One&family=Playfair+Display:wght@600&family=Rye&family=Space+Grotesk:wght@400;600;700&family=UnifrakturMaguntia&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/app.css">
+</head>
+<body>
+<header class="head"><div class="wrap">
+  <div class="brand" id="brand"></div>
+</div><div class="wrap"><nav class="nav" id="nav" aria-label="Bereiche"></nav></div></header>
+<main class="wrap" id="app"><p class="mut">Lade …</p></main>
+<footer class="wrap mut small foot" id="foot"></footer>
+<footer class="wrap mut small" id="demo" hidden style="padding-bottom:120px">Demo-Modus: Es ist noch keine Datenbank verbunden, Buchungen bleiben in diesem Browser. <a href="studio/index.html">Zur Studio-App</a></footer>
+<div id="toast" role="status"></div>
+<div id="lb"><img alt="Bild in groß"></div>
+<script src="config.js"></script>
+<script src="shared/supabase.js"></script>
+<script src="shared/core.js"></script>
+<script src="shared/qrcode.min.js"></script>
+<script src="shared/install.js"></script>
+<script>
+{
+const {$,esc,pd,ymd,tm,hm,durL,dateL,dateLL,safeImg,merge,applyTheme,logoHtml,toast,shrink,API,freeSlots,chat,WD,WDL,MO,MOL,STL}=TT;
+const PREVIEW=/[?&]preview\b/.test(location.search);
+const S={cfg:merge(),busy:[],gal:null,loaded:false};
+const app=$("#app");
+const ICON={buchen:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',galerie:'<path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.5"/>',meine:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
+const secs=()=>S.cfg.sections.filter(s=>s.on).map(s=>s.k);
+const cur=()=>{const h=location.hash.slice(1);return secs().includes(h)?h:secs()[0]};
+
+function chrome(){const c=S.cfg;applyTheme(c);
+  $("#brand").innerHTML=logoHtml(c)+`<div><h1>${esc(c.name)}</h1>${c.tagline?`<p>${esc(c.tagline)}</p>`:""}<div class="orn">Tattoo · Termine</div>${!PREVIEW&&!TTInstall.standalone()?`<button class="getapp" data-getapp>${TTInstall.I.phone}<span>App aufs Handy holen</span></button>`:""}</div>`;
+  document.title=c.name+" · Tattoo-Termine";
+  TTInstall.config({appName:c.name});
+  const ig=igName();$("#foot").innerHTML=`<div class="row" style="justify-content:center;gap:18px">${ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">${IGI} @${esc(ig)}</a>`:""}${!TTInstall.standalone()?`<a href="#" data-getapp>${TTInstall.I.phone} App aufs Handy</a>`:""}</div><p style="text-align:center;margin:10px 0 0">© ${new Date().getFullYear()} ${esc(c.name)}</p>`;
+  $("#nav").innerHTML=secs().map(k=>`<a href="#${k}" class="${cur()===k?"on":""}">${svg(k)}<span>${esc(c.labels[k]||TT.SEC[k])}</span></a>`).join("")}
+const igName=()=>String(S.cfg.instagram||"").replace(/^@/,"").replace(/[^A-Za-z0-9._]/g,"");
+const IGI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-4px"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+document.addEventListener("click",e=>{const g=e.target.closest("[data-getapp]");if(g){e.preventDefault();TTInstall.open()}});
+function nudge(){if(PREVIEW||!TTInstall.shouldNudge())return"";const a=TTInstall.isAndroid&&TTInstall.canPrompt();
+  return`<div class="ia-card fade" id="nudge"><span class="ph"><img src="icons/kunde-192.png" alt=""></span><div class="sp"><b>Hol dir ${esc(S.cfg.name)} als App</b><p>Termine, Entwürfe und Nachrichten immer mit einem Tipp auf dem Handy. Kostenlos, ohne App Store.</p></div>
+  <button class="btn" ${a?"data-prompt":"data-getapp"}>${a?"Installieren":"So geht’s"}</button><button class="x" data-nohint aria-label="Hinweis ausblenden">×</button></div>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-nohint]")){TTInstall.hideNudge();const n=$("#nudge");if(n)n.remove()}if(e.target.closest("[data-prompt]"))TTInstall.prompt()});
+TTInstall.onChange(()=>{const n=$("#nudge");if(n&&!TTInstall.shouldNudge())n.remove()});
+function route(){chrome();({buchen:vBuchen,galerie:vGalerie,meine:vMeine,info:vInfo})[cur()]()}
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+
+/* ---------- Termin buchen ---------- */
+const F={type:"",month:null,date:"",time:null,name:"",email:"",phone:"",idea:"",place:"",size:"",imgs:[],ok:false,done:null,busy:false};
+const typeOf=id=>S.cfg.types.find(t=>t.id===id);
+function vBuchen(){const c=S.cfg;
+  if(F.done){const b=F.done;app.innerHTML=`<div class="card fade"><h2>Anfrage gesendet</h2><p>${esc(c.confirm)}</p><p class="mut small" style="margin-bottom:0">Dein Buchungscode</p><div class="code">${esc(b.id)}</div>
+    <div class="sum">${esc(b.type_name)} · ${esc(dateL(b.date))} · ${esc(b.time)}–${esc(hm(tm(b.time)+b.dur))} Uhr</div>
+    <div class="row"><a class="btn" href="#meine" id="goMine">Zu meinem Termin</a><button class="btn ghost" id="again">Weiteren Termin anfragen</button></div></div>`;
+    $("#goMine").onclick=()=>{M.code=b.id;M.email=b.email};$("#again").onclick=()=>{F.done=null;vBuchen()};
+    if(!secs().includes("meine"))$("#goMine").remove();return}
+  app.innerHTML=`${nudge()}${c.intro?`<p class="fade intro">${esc(c.intro)}</p>`:""}
+  <section class="step"><h2><span class="n">1</span>Worum geht’s?</h2><div class="types">${c.types.map(t=>`<button class="type${F.type===t.id?" on":""}" data-t="${esc(t.id)}" aria-pressed="${F.type===t.id}"><b>${esc(t.name)}</b><span class="meta">ca. ${esc(durL(+t.dur))}${t.dep?" · "+esc(t.dep):""}</span>${t.desc?`<small>${esc(t.desc)}</small>`:""}</button>`).join("")}</div></section>
+  <section class="step"><h2><span class="n">2</span>Wann passt es dir?</h2><div id="when"></div></section>
+  <section class="step"><h2><span class="n">3</span>Deine Idee und Kontaktdaten</h2>
+  <form id="bf" novalidate><div class="g2"><div><label for="fn">Name *</label><input id="fn" autocomplete="name" value="${esc(F.name)}"></div>
+  <div><label for="fe">E-Mail *</label><input id="fe" type="email" autocomplete="email" value="${esc(F.email)}"></div>
+  <div><label for="fp">Telefon</label><input id="fp" type="tel" autocomplete="tel" value="${esc(F.phone)}"></div>
+  <div><label for="fs">Größe ungefähr</label><select id="fs">${["","klein (bis 5 cm)","mittel (5–15 cm)","groß (über 15 cm)","Sleeve / mehrere Sitzungen"].map(o=>`<option${F.size===o?" selected":""} value="${esc(o)}">${o||"Bitte wählen"}</option>`).join("")}</select></div></div>
+  <label for="fl">Körperstelle</label><input id="fl" placeholder="z. B. linker Unterarm innen" value="${esc(F.place)}">
+  <label for="fi">Deine Idee</label><textarea id="fi" placeholder="Motiv, Stil, Farbe oder schwarz-grau, was dir wichtig ist">${esc(F.idea)}</textarea>
+  <label>Vorlagen und Referenzbilder</label><span class="btn ghost sm filebtn">Bilder hinzufügen<input type="file" id="ff" accept="image/*" multiple></span>
+  <div class="thumbs" id="th"></div>
+  <label class="check"><input type="checkbox" id="fo"${F.ok?" checked":""}><span>${esc(c.privacy)} *</span></label>
+  <div class="sum" id="sum"></div><button class="btn" id="send">Termin anfragen</button></form></section>`;
+  app.querySelectorAll(".type").forEach(b=>b.onclick=()=>{F.type=b.dataset.t;F.time=null;app.querySelectorAll(".type").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});drawWhen();drawSum();$("#when").scrollIntoView({behavior:"smooth",block:"start"})});
+  const bind=(id,k,ev="input")=>$(id).addEventListener(ev,e=>{F[k]=e.target.type==="checkbox"?e.target.checked:e.target.value;drawSum()});
+  bind("#fn","name");bind("#fe","email");bind("#fp","phone");bind("#fs","size","change");bind("#fl","place");bind("#fi","idea");bind("#fo","ok","change");
+  $("#ff").onchange=async e=>{for(const f of [...e.target.files].slice(0,6-F.imgs.length)){try{F.imgs.push(await shrink(f))}catch(x){toast("Bild konnte nicht gelesen werden.")}}e.target.value="";drawThumbs()};
+  $("#bf").onsubmit=e=>{e.preventDefault();submit()};drawWhen();drawThumbs();drawSum()}
+function drawThumbs(){const t=$("#th");if(!t)return;t.innerHTML=F.imgs.map((u,i)=>`<span style="position:relative"><img data-zoom src="${esc(u)}" alt="Referenzbild ${i+1}"><button type="button" class="btn sm" data-rm="${i}" style="position:absolute;top:2px;right:2px;min-height:28px;padding:2px 9px" aria-label="Bild entfernen">×</button></span>`).join("");
+  t.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{F.imgs.splice(+b.dataset.rm,1);drawThumbs()})}
+function dayCount(d,dur){return freeSlots(S.cfg,S.busy,d,dur).length}
+function drawWhen(){const el=$("#when");if(!el)return;const t=typeOf(F.type);
+  if(!t){el.innerHTML='<div class="empty">Wähle zuerst oben aus, worum es geht. Dann zeigt dir der Kalender, an welchen Tagen etwas frei ist.</div>';return}
+  if(!S.loaded){el.innerHTML='<div class="empty">Freie Termine werden geladen …</div>';return}
+  const today=new Date();today.setHours(0,0,0,0);const last=new Date(today);last.setDate(last.getDate()+(+S.cfg.horizon||90));
+  if(!F.date||!dayCount(F.date,+t.dur)){F.date="";for(const d=new Date(today);d<=last;d.setDate(d.getDate()+1)){if(dayCount(ymd(d),+t.dur)){F.date=ymd(d);break}}}
+  if(!F.month)F.month=F.date?pd(F.date):new Date(today);F.month=new Date(F.month.getFullYear(),F.month.getMonth(),1);
+  const m=F.month,first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const canPrev=m>new Date(today.getFullYear(),today.getMonth(),1),canNext=new Date(m.getFullYear(),m.getMonth()+1,1)<=last;
+  let cells="";for(let i=0;i<first;i++)cells+='<span class="cd pad"></span>';
+  for(let i=1;i<=n;i++){const d=new Date(m.getFullYear(),m.getMonth(),i),k=ymd(d),inR=d>=today&&d<=last,cnt=inR?dayCount(k,+t.dur):0;
+    cells+=`<button class="cd${cnt?"":" off"}${cnt&&cnt<=2?" few":""}${k===ymd(today)?" today":""}${k===F.date?" on":""}" data-d="${k}" ${cnt?"":"disabled"} aria-label="${WDL[d.getDay()]}, ${i}. ${MOL[d.getMonth()]}: ${cnt?cnt+" freie Zeiten":"nichts frei"}">${i}<i>${cnt?cnt+" frei":""}</i></button>`}
+  el.innerHTML=`<div class="calwrap"><div class="cal"><div class="cal-h"><button class="btn ghost sm" id="mp" ${canPrev?"":"disabled"} aria-label="Voriger Monat">‹</button><h3>${MOL[m.getMonth()]} ${m.getFullYear()}</h3><button class="btn ghost sm" id="mn" ${canNext?"":"disabled"} aria-label="Nächster Monat">›</button></div>
+    <div class="cal-g">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(w=>`<span class="wd">${w}</span>`).join("")}${cells}</div>
+    <div class="legend"><span style="--c:color-mix(in srgb,var(--ok) 35%,transparent)">frei</span><span style="--c:color-mix(in srgb,var(--warn) 40%,transparent)">fast voll</span><span style="--c:var(--line)">geschlossen oder voll</span></div></div>
+    <div id="slotbox"></div></div>`;
+  $("#mp").onclick=()=>{F.month=new Date(m.getFullYear(),m.getMonth()-1,1);drawWhen()};$("#mn").onclick=()=>{F.month=new Date(m.getFullYear(),m.getMonth()+1,1);drawWhen()};
+  el.querySelectorAll(".cd[data-d]:not(.off)").forEach(b=>b.onclick=()=>{F.date=b.dataset.d;F.time=null;el.querySelectorAll(".cd").forEach(x=>x.classList.toggle("on",x===b));drawSlots();drawSum();if(innerWidth<760)$("#slotbox").scrollIntoView({behavior:"smooth",block:"nearest"})});
+  drawSlots()}
+function drawSlots(){const el=$("#slotbox"),t=typeOf(F.type);if(!el||!t)return;
+  if(!F.date){el.innerHTML='<div class="empty">Im Moment ist leider nichts frei. Schau bald wieder rein.</div>';return}
+  const fs=freeSlots(S.cfg,S.busy,F.date,+t.dur);if(F.time!==null&&!fs.includes(F.time)&&!F.busy){F.time=null;toast("Diese Zeit wurde gerade vergeben.")}
+  const grp=[["Vormittag",0,720],["Nachmittag",720,1020],["Abend",1020,1440]].map(([l,a,b])=>[l,fs.filter(x=>x>=a&&x<b)]).filter(g=>g[1].length);
+  el.innerHTML=`<h3>${esc(dateLL(F.date))}</h3><p class="mut small" style="margin:4px 0 0">${esc(t.name)} · Dauer ca. ${esc(durL(+t.dur))}</p>${grp.map(([l,xs])=>`<div class="slotgrp"><h4>${l}</h4><div class="slots">${xs.map(m=>`<button class="slot${F.time===m?" on":""}" data-m="${m}" aria-pressed="${F.time===m}">${hm(m)}</button>`).join("")}</div></div>`).join("")}`;
+  el.querySelectorAll(".slot").forEach(b=>b.onclick=()=>{F.time=+b.dataset.m;el.querySelectorAll(".slot").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});drawSum()})}
+function missing(){const m=[];if(!F.type)m.push("Terminart");if(F.time===null)m.push("Uhrzeit");if(!F.name.trim())m.push("Name");if(!/^\S+@\S+\.\S+$/.test(F.email.trim()))m.push("gültige E-Mail");if(!F.ok)m.push("Einverständnis");return m}
+function drawSum(){const s=$("#sum");if(!s)return;const t=typeOf(F.type),m=missing();
+  s.textContent=(t&&F.time!==null?t.name+" · "+dateL(F.date)+" · "+hm(F.time)+"–"+hm(F.time+ +t.dur)+" Uhr":"Noch kein Termin gewählt")+(m.length?" · Es fehlt noch: "+m.join(", "):"");$("#send").disabled=!!m.length}
+async function submit(){if(missing().length||PREVIEW){if(PREVIEW)toast("In der Vorschau wird nichts gebucht.");return}const t=typeOf(F.type);
+  const b={type:t.id,type_name:t.name,date:F.date,time:hm(F.time),dur:+t.dur,name:F.name.trim(),email:F.email.trim().toLowerCase(),phone:F.phone.trim(),idea:F.idea.trim(),place:F.place.trim(),size:F.size};
+  $("#send").disabled=true;F.busy=true;let id;
+  try{id=await API.createBooking(b)}catch(e){F.busy=false;$("#send").disabled=false;if(e.message==="slot_taken"){toast("Diese Zeit ist leider gerade vergeben worden. Bitte wähle eine andere.");await loadBusy();F.time=null;drawWhen();drawSum()}else toast("Anfrage konnte nicht gesendet werden. Bitte nochmal versuchen.");return}
+  for(const u of F.imgs){try{await API.myAddMessage(id,b.email,"Referenzbild",u)}catch(e){}}
+  try{localStorage.setItem("tt-last",JSON.stringify({code:id,email:b.email}))}catch(e){}
+  Object.assign(F,{busy:false,type:"",time:null,idea:"",place:"",size:"",imgs:[],ok:false,done:Object.assign({id},b)});loadBusy();vBuchen();scrollTo(0,0)}
+
+/* ---------- Galerie ---------- */
+const G={tag:""};
+async function vGalerie(){app.innerHTML=`<h2>${esc(S.cfg.labels.galerie)}</h2><div id="gv"><p class="mut">Lade …</p></div>`;
+  if(!S.gal){try{S.gal=await API.gallery()}catch(e){$("#gv").innerHTML='<div class="empty">Die Galerie konnte nicht geladen werden.</div>';return}}drawGal()}
+function drawGal(){const el=$("#gv");if(!el)return;const g=S.gal||[];
+  if(!g.length){el.innerHTML='<div class="empty">Hier zeigt das Studio bald seine Arbeiten.</div>';return}
+  const tags=[...new Set(g.map(x=>x.tag).filter(Boolean))];if(G.tag&&!tags.includes(G.tag))G.tag="";
+  el.innerHTML=(tags.length>1?`<div class="tabs">${["",...tags].map(t=>`<button data-t="${esc(t)}" class="${G.tag===t?"on":""}">${t?esc(t):"Alle"}</button>`).join("")}</div>`:"")+
+    `<div class="gal">${g.filter(x=>!G.tag||x.tag===G.tag).map(x=>{const u=safeImg(x.url);return u?`<figure><img data-zoom loading="lazy" src="${esc(u)}" alt="${esc(x.title||"Tattoo")}"><figcaption>${esc(x.title)}</figcaption></figure>`:""}).join("")}</div>`+
+    (secs().includes("buchen")?`<p style="margin-top:20px"><a class="btn" href="#buchen">Gefällt dir? Termin anfragen</a></p>`:"");
+  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{G.tag=b.dataset.t;drawGal()})}
+
+/* ---------- Meine Termine ---------- */
+const M={code:"",email:""};try{Object.assign(M,JSON.parse(localStorage.getItem("tt-last")||"{}"))}catch(e){}
+function vMeine(){app.innerHTML=`<h2>${esc(S.cfg.labels.meine)}</h2><p class="mut">Gib deinen Buchungscode und deine E-Mail ein. Hier siehst du den Stand und tauschst Vorlagen und Entwürfe mit dem Studio aus.</p>
+  <form id="mf" class="g2"><div><label for="mc">Buchungscode</label><input id="mc" autocapitalize="characters" value="${esc(M.code)}"></div><div><label for="me">E-Mail</label><input id="me" type="email" value="${esc(M.email)}"></div></form>
+  <p><button class="btn" form="mf">Anzeigen</button></p><div id="mine"></div>`;
+  $("#mf").onsubmit=e=>{e.preventDefault();M.code=$("#mc").value.trim().toUpperCase();M.email=$("#me").value.trim().toLowerCase();try{localStorage.setItem("tt-last",JSON.stringify(M))}catch(x){}drawMine(true)};
+  if(M.code&&M.email)drawMine()}
+async function drawMine(user){const el=$("#mine");if(!el)return;el.innerHTML='<p class="mut">Lade …</p>';let b;
+  try{b=await API.myBooking(M.code,M.email)}catch(e){el.innerHTML='<div class="empty">Verbindung fehlgeschlagen. Bitte später nochmal versuchen.</div>';return}
+  if(!b){el.innerHTML='<div class="empty">Kein Termin mit diesem Code und dieser E-Mail gefunden.</div>';return}
+  const r=[["Größe",b.size],["Stelle",b.place],["Idee",b.idea]].filter(x=>x[1]);
+  el.innerHTML=`<div class="card fade"><div class="row"><h3>${esc(b.type_name)}</h3><span class="sp"></span><span class="pill st-${esc(b.status)}">${esc(STL[b.status]||b.status)}</span></div>
+    <p style="margin:6px 0 0"><b>${esc(dateLL(b.date))} · ${esc(b.time)}–${esc(hm(tm(b.time)+(+b.dur||60)))} Uhr</b></p>
+    <div class="small" style="margin-top:8px">${r.map(([k,v])=>`<div><span class="mut">${k}:</span> ${esc(v)}</div>`).join("")}</div>
+    ${b.status==="neu"||b.status==="ok"?'<p><button class="btn ghost sm" id="cx">Termin absagen</button> <span class="mut small" id="cxq"></span></p>':""}<div class="chat" id="chat"></div></div>`;
+  const cx=$("#cx");if(cx)cx.onclick=async()=>{if(!cx.dataset.sure){cx.dataset.sure=1;cx.textContent="Ja, wirklich absagen";$("#cxq").textContent="Nochmal tippen zum Bestätigen.";return}
+    try{await API.myCancel(M.code,M.email);toast("Termin abgesagt.");loadBusy();drawMine()}catch(e){toast("Absagen fehlgeschlagen.")}};
+  chat($("#chat"),{who:"kunde",studioName:S.cfg.name,load:()=>API.myMessages(M.code,M.email),send:(t,i)=>API.myAddMessage(M.code,M.email,t,i)})}
+
+/* ---------- Studio-Infos ---------- */
+function vInfo(){const c=S.cfg,h=[1,2,3,4,5,6,0].map(i=>{const x=c.hours[i];return`<dt>${WDL[i]}</dt><dd>${x.on?esc(x.from)+"–"+esc(x.to)+" Uhr":"geschlossen"}</dd>`}).join("");
+  const ig=igName();
+  app.innerHTML=`<section class="info"><h2>${esc(c.labels.info)}</h2>${c.about?`<p>${esc(c.about)}</p>`:""}
+  <div class="g2" style="gap:14px"><div class="card"><h3 style="margin-bottom:10px">Öffnungszeiten</h3><dl>${h}</dl><p class="mut small" style="margin-bottom:0">Termine nur nach Vereinbarung.</p></div>
+  <div class="card"><h3 style="margin-bottom:10px">Kontakt</h3><dl>${c.address?`<dt>Adresse</dt><dd>${esc(c.address).replace(/\n/g,"<br>")}</dd>`:""}${c.phone?`<dt>Telefon</dt><dd>${esc(c.phone)}</dd>`:""}${c.contactEmail?`<dt>E-Mail</dt><dd>${esc(c.contactEmail)}</dd>`:""}${ig?`<dt>Instagram</dt><dd><a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a></dd>`:""}</dl>${!c.address&&!c.phone&&!c.contactEmail&&!ig?'<p class="mut small">Kontaktdaten trägt das Studio in der Studio-App ein.</p>':""}</div></div>
+  ${PREVIEW||TTInstall.standalone()?"":`<div class="ia-card" style="margin-top:20px"><span class="ph"><img src="icons/kunde-192.png" alt=""></span><div class="sp"><b>${esc(c.name)} als App aufs Handy</b><p>iPhone: Teilen &gt; „Zum Home-Bildschirm“. Android: Menü ⋮ &gt; „App installieren“.</p></div><button class="btn" data-getapp>Anleitung</button></div>`}</section>`}
+
+/* ---------- Laden ---------- */
+async function loadBusy(){try{S.busy=await API.getBusy();S.loaded=true;if(cur()==="buchen"&&!F.done)drawWhen()}catch(e){if(!S.loaded){S.loaded=true;S.busy=[];toast("Freie Zeiten konnten nicht geladen werden.")}}}
+async function init(){
+  try{const c=await API.getConfig();if(!PREVIEW||!S.got)S.cfg=c}catch(e){toast("Keine Verbindung. Es werden Standardangaben gezeigt.")}
+  route();await loadBusy();
+  const tick=async()=>{if(document.hidden)return;loadBusy();if(PREVIEW)return;try{const c=await API.getConfig();if(JSON.stringify(c)!==JSON.stringify(S.cfg)){S.cfg=c;const a=document.activeElement;if(!(a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))route()}}catch(e){}};
+  setInterval(tick,60000);document.addEventListener("visibilitychange",tick);
+}
+if(PREVIEW)addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.tt_cfg){S.got=true;S.cfg=merge(e.data.tt_cfg);route()}});
+applyTheme(S.cfg);route();init();
+if(!API.live&&!PREVIEW)$("#demo").hidden=false;
+if(!PREVIEW){TT.registerSW("sw.js");TTInstall.setup({appName:S.cfg.name,url:location.origin+location.pathname});TTInstall.onChange(()=>{if(cur()==="buchen"&&!F.done){const n=$("#nudge");if(n)n.outerHTML=nudge()}})}
+}
+</script>
+</body>
+</html>

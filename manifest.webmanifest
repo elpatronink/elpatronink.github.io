@@ -1,0 +1,18 @@
+{
+  "id": "./?app=kunde",
+  "name": "El Patron Ink",
+  "short_name": "El Patron",
+  "description": "Tattoo-Termine bei El Patron Ink anfragen, Galerie ansehen und Vorlagen schicken.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e0c0b",
+  "theme_color": "#0e0c0b",
+  "lang": "de",
+  "icons": [
+    {"src": "icons/kunde-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/kunde-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/kunde-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
