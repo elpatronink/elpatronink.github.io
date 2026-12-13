@@ -167,7 +167,7 @@ begin
   return true;
 end $$;
 
-revoke all on function public.tt_get_busy() from public;
+revoke all on function public.tt_get_busy() from public, anon, authenticated;
 revoke all on function public.tt_create_booking(jsonb) from public;
 revoke all on function public.tt_get_my_booking(text,text) from public;
 revoke all on function public.tt_cancel_my_booking(text,text) from public;
@@ -179,6 +179,19 @@ grant execute on function public.tt_get_my_booking(text,text) to anon, authentic
 grant execute on function public.tt_cancel_my_booking(text,text) to anon, authenticated;
 grant execute on function public.tt_get_my_messages(text,text) to anon, authenticated;
 grant execute on function public.tt_add_my_message(text,text,text,text) to anon, authenticated;
+
+
+-- ---------- Rechte (in neueren Supabase-Projekten nötig) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.tt_settings to anon, authenticated;
+grant update on public.tt_settings to authenticated;
+grant select on public.tt_admins to authenticated;
+grant select, insert, update, delete on public.tt_bookings to authenticated;
+grant select, insert, update, delete on public.tt_messages to authenticated;
+grant select on public.tt_gallery to anon, authenticated;
+grant insert, update, delete on public.tt_gallery to authenticated;
+grant execute on function public.tt_is_admin() to authenticated;
+revoke execute on function public.tt_is_admin() from anon, public;
 
 -- ---------- Studio-Zugang freischalten ----------
 -- 1. In Supabase unter Authentication > Users > "Add user" den Tattoowierer mit E-Mail und Passwort anlegen.
