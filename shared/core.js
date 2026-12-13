@@ -5,7 +5,7 @@
 const TT = (() => {
 const DEF = {
   name: "El Patron Ink", tagline: "Tattoo-Termine direkt online anfragen",
-  intro: "Such dir aus, worum es geht, wähle einen freien Termin und erzähl uns von deiner Idee. Ich melde mich innerhalb von 48 Stunden bei dir.",
+  intro: "Such dir aus, worum es geht, wähle einen freien Termin und erzähl mir von deiner Idee. Ich melde mich innerhalb von 48 Stunden bei dir.",
   about: "Jedes Motiv wird individuell für dich gezeichnet. Schick mir deine Idee, ein paar Referenzbilder und die Stelle, den Rest planen wir zusammen.",
   address: "", phone: "", contactEmail: "", instagram: "el_patron_ink",
   logo: "", cover: "",
