@@ -1,6 +1,6 @@
 /* Service Worker: App startet auch bei schlechtem Netz. Seiten und Code: erst Netz, sonst Cache.
    Datenbank-Anfragen (Supabase) werden nie zwischengespeichert. */
-const V = "elpatron-v3";
+const V = "elpatron-v4";
 const SHELL = ["./", "index.html", "config.js", "manifest.webmanifest", "shared/app.css", "shared/core.js", "shared/supabase.js", "shared/install.js", "shared/qrcode.min.js",
   "studio/", "studio/index.html", "studio/manifest.webmanifest", "icons/kunde-192.png", "icons/studio-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
