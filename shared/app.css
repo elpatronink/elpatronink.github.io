@@ -271,3 +271,4 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--acc);box-sh
 .n-unten main.wrap{padding-bottom:40px}
 .n-unten .foot{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .nav:empty{display:none}
+.pushrow{gap:10px}.pushrow .mut{flex:1 1 200px}

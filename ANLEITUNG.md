@@ -11,6 +11,8 @@ insert into public.tt_admins(user_id) select id from auth.users where email = 'D
 
 **Passwort vergessen:** Damit der Link aus der E-Mail funktioniert, in Supabase unter Authentication > URL Configuration die Site URL auf `https://elpatronink.github.io/studio/` setzen und bei Redirect URLs `https://elpatronink.github.io/**` eintragen.
 
+**Push-Benachrichtigungen:** Kunden schalten sie unter „Meine Termine“ ein (bzw. direkt nach dem Buchen), das Studio unter „Anfragen“. Versand über die Edge Function `tt-push` in Supabase, ausgelöst durch Datenbank-Trigger. iPhone nur in der installierten App (iOS 16.4+).
+
 **Kunden antworten:** In der Studio-App bei jedem Termin die Knöpfe WhatsApp / E-Mail / SMS. Der Text enthält Termin, Status und einen Link, der beim Kunden direkt „Meine Termine“ öffnet.
 
 ---

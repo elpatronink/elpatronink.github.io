@@ -34,6 +34,7 @@
 <script src="shared/core.js"></script>
 <script src="shared/qrcode.min.js"></script>
 <script src="shared/install.js"></script>
+<script src="shared/push.js"></script>
 <script>
 {
 const {$,esc,pd,ymd,tm,hm,durL,dateL,dateLL,safeImg,merge,applyTheme,logoHtml,toast,shrink,API,freeSlots,chat,WD,WDL,MO,MOL,STL}=TT;
@@ -68,7 +69,8 @@ const typeOf=id=>S.cfg.types.find(t=>t.id===id);
 function vBuchen(){const c=S.cfg;
   if(F.done){const b=F.done;app.innerHTML=`<div class="card fade"><h2>Anfrage gesendet</h2><p>${esc(c.confirm)}</p><p class="mut small" style="margin-bottom:0">Dein Buchungscode</p><div class="code">${esc(b.id)}</div>
     <div class="sum">${esc(b.type_name)} · ${esc(dateL(b.date))} · ${esc(b.time)}–${esc(hm(tm(b.time)+b.dur))} Uhr</div>
-    <div class="row"><a class="btn" href="#meine" id="goMine">Zu meinem Termin</a><button class="btn ghost" id="again">Weiteren Termin anfragen</button></div></div>`;
+    <div id="pushok" style="margin:0 0 14px"></div><div class="row"><a class="btn" href="#meine" id="goMine">Zu meinem Termin</a><button class="btn ghost" id="again">Weiteren Termin anfragen</button></div></div>`;
+    pushBtn($("#pushok"),b.id,b.email);
     $("#goMine").onclick=()=>{M.code=b.id;M.email=b.email};$("#again").onclick=()=>{F.done=null;vBuchen()};
     if(!secs().includes("meine"))$("#goMine").remove();return}
   app.innerHTML=`${nudge()}${c.intro?`<p class="fade intro">${esc(c.intro)}</p>`:""}
@@ -90,6 +92,7 @@ function vBuchen(){const c=S.cfg;
   bind("#fn","name");bind("#fe","email");bind("#fp","phone");bind("#fs","size","change");bind("#fl","place");bind("#fi","idea");bind("#fo","ok","change");
   $("#ff").onchange=async e=>{for(const f of [...e.target.files].slice(0,6-F.imgs.length)){try{F.imgs.push(await shrink(f))}catch(x){toast("Bild konnte nicht gelesen werden.")}}e.target.value="";drawThumbs()};
   $("#bf").onsubmit=e=>{e.preventDefault();submit()};drawWhen();drawThumbs();drawSum()}
+function pushBtn(el,code,email){if(!el||PREVIEW)return;TTPush.button(el,{key:"kunde:"+code,role:"kunde",register:(ep,p,au)=>API.pushSubKunde(code,email,ep,p,au),onInstall:()=>TTInstall.open()})}
 function drawThumbs(){const t=$("#th");if(!t)return;t.innerHTML=F.imgs.map((u,i)=>`<span style="position:relative"><img data-zoom src="${esc(u)}" alt="Referenzbild ${i+1}"><button type="button" class="btn sm" data-rm="${i}" style="position:absolute;top:2px;right:2px;min-height:28px;padding:2px 9px" aria-label="Bild entfernen">×</button></span>`).join("");
   t.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{F.imgs.splice(+b.dataset.rm,1);drawThumbs()})}
 function dayCount(d,dur){return freeSlots(S.cfg,S.busy,d,dur).length}
@@ -155,7 +158,8 @@ async function drawMine(user){const el=$("#mine");if(!el)return;el.innerHTML='<p
   el.innerHTML=`<div class="card fade"><div class="row"><h3>${esc(b.type_name)}</h3><span class="sp"></span><span class="pill st-${esc(b.status)}">${esc(STL[b.status]||b.status)}</span></div>
     <p style="margin:6px 0 0"><b>${esc(dateLL(b.date))} · ${esc(b.time)}–${esc(hm(tm(b.time)+(+b.dur||60)))} Uhr</b></p>
     <div class="small" style="margin-top:8px">${r.map(([k,v])=>`<div><span class="mut">${k}:</span> ${esc(v)}</div>`).join("")}</div>
-    ${b.status==="neu"||b.status==="ok"?'<p><button class="btn ghost sm" id="cx">Termin absagen</button> <span class="mut small" id="cxq"></span></p>':""}<div class="chat" id="chat"></div></div>`;
+    ${b.status==="neu"||b.status==="ok"?'<p><button class="btn ghost sm" id="cx">Termin absagen</button> <span class="mut small" id="cxq"></span></p>':""}<div id="pushbox" style="margin-top:12px"></div><div class="chat" id="chat"></div></div>`;
+  pushBtn($("#pushbox"),b.id,M.email);
   const cx=$("#cx");if(cx)cx.onclick=async()=>{if(!cx.dataset.sure){cx.dataset.sure=1;cx.textContent="Ja, wirklich absagen";$("#cxq").textContent="Nochmal tippen zum Bestätigen.";return}
     try{await API.myCancel(M.code,M.email);toast("Termin abgesagt.");loadBusy();drawMine()}catch(e){toast("Absagen fehlgeschlagen.")}};
   chat($("#chat"),{who:"kunde",studioName:S.cfg.name,load:()=>API.myMessages(M.code,M.email),send:(t,i)=>API.myAddMessage(M.code,M.email,t,i)})}

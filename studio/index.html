@@ -79,6 +79,7 @@
 <script src="../shared/core.js"></script>
 <script src="../shared/qrcode.min.js"></script>
 <script src="../shared/install.js"></script>
+<script src="../shared/push.js"></script>
 <script>
 {
 const {$,esc,pad,pd,ymd,tm,hm,durL,dateL,dateLL,safeImg,merge,applyTheme,logoHtml,toast,shrink,API,freeSlots,chat,code6,WD,WDL,MO,MOL,STL,PRESETS,HFONTS,BFONTS,SEC}=TT;
@@ -136,7 +137,8 @@ function detail(el,b,after){const r=[["Name",b.name],["E-Mail",b.email],["Telefo
 /* ---------- Kalender ---------- */
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const K={start:monday(new Date()),day:ymd(new Date()),sel:null,add:false};
-function vKal(){app.innerHTML='<div id="kal"></div><div id="kdet" style="margin-top:16px"></div>';drawKal()}
+function studioPush(el,always){if(!el)return;const st=TTPush.state("studio");if(st==="nicht"||(!always&&st==="an")){el.remove();return}el.className="card";el.style.marginBottom="16px";TTPush.button(el,{key:"studio",role:"studio",register:(ep,p,au)=>API.pushSubStudio(ep,p,au),onInstall:()=>TTInstall.open()})}
+function vKal(){app.innerHTML='<div id="sp"></div><div id="kal"></div><div id="kdet" style="margin-top:16px"></div>';studioPush($("#sp"));drawKal()}
 function drawKal(){const el=$("#kal");if(!el)return;const c=S.cfg,narrow=innerWidth<760;
   const ds=[...Array(7)].map((_,i)=>{const d=new Date(K.start);d.setDate(d.getDate()+i);return ymd(d)});
   if(!ds.includes(K.day))K.day=ds[0];
@@ -185,7 +187,7 @@ function drawKdet(){const el=$("#kdet");if(!el)return;
 
 /* ---------- Anfragen ---------- */
 const A={filter:"neu",open:null};
-function vAnf(){app.innerHTML='<div id="anf"></div>';drawAnf()}
+function vAnf(){app.innerHTML='<div id="sp"></div><div id="anf"></div>';studioPush($("#sp"),true);drawAnf()}
 function drawAnf(){const el=$("#anf");if(!el)return;const today=ymd(new Date());
   const f=k=>S.bk.filter(b=>k==="alle"||(k==="kommend"?b.status==="ok"&&b.date>=today:b.status===k));
   const L=f(A.filter).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
