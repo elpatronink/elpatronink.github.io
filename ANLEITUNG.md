@@ -1,7 +1,7 @@
 # El Patron Ink: Kunden-App und Studio-App
 
 **Stand:** Datenbank läuft im eigenen Supabase-Projekt nhbkcfrmoodvpdnonmld (Frankfurt), `config.js` ist ausgefüllt.
-Online über GitHub Pages: Kunden-App `https://ericwarnken1-star.github.io/elpatronink/`, Studio-App `https://ericwarnken1-star.github.io/elpatronink/studio/`.
+Online über GitHub Pages: Kunden-App `https://elpatronink.github.io/`, Studio-App `https://elpatronink.github.io/studio/`.
 Kunden bekommen die App am einfachsten über den Link mit `?app` am Ende: Dann öffnet sich sofort die Installations-Anleitung (z. B. für den Instagram-Profil-Link).
 
 **Studio-Konto anlegen:** In Supabase unter Authentication > Users > Add user > Create new user (E-Mail + Passwort, „Auto confirm“ an). Danach im SQL Editor:
