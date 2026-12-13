@@ -142,6 +142,7 @@ function drawGal(){const el=$("#gv");if(!el)return;const g=S.gal||[];
 
 /* ---------- Meine Termine ---------- */
 const M={code:"",email:""};try{Object.assign(M,JSON.parse(localStorage.getItem("tt-last")||"{}"))}catch(e){}
+{const q=new URLSearchParams(location.search);if(q.get("c")&&q.get("e")){M.code=q.get("c").toUpperCase();M.email=q.get("e").toLowerCase();try{localStorage.setItem("tt-last",JSON.stringify(M))}catch(e){}history.replaceState(null,"",location.pathname+"#meine")}}
 function vMeine(){app.innerHTML=`<h2>${esc(S.cfg.labels.meine)}</h2><p class="mut">Gib deinen Buchungscode und deine E-Mail ein. Hier siehst du den Stand und tauschst Vorlagen und Entwürfe mit dem Studio aus.</p>
   <form id="mf" class="g2"><div><label for="mc">Buchungscode</label><input id="mc" autocapitalize="characters" value="${esc(M.code)}"></div><div><label for="me">E-Mail</label><input id="me" type="email" value="${esc(M.email)}"></div></form>
   <p><button class="btn" form="mf">Anzeigen</button></p><div id="mine"></div>`;

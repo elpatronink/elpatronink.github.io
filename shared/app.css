@@ -146,7 +146,8 @@ body{background:
   var(--bg);background-attachment:fixed;letter-spacing:.005em}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-body>*{position:relative;z-index:1}
+body>header,body>main,body>footer{position:relative;z-index:1}
+body>header.head{z-index:10}
 ::selection{background:var(--acc);color:var(--on)}
 
 /* Kopfbereich */

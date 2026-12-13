@@ -9,6 +9,10 @@ Kunden bekommen die App am einfachsten über den Link mit `?app` am Ende: Dann �
 insert into public.tt_admins(user_id) select id from auth.users where email = 'DEINE@EMAIL.de' on conflict do nothing;
 ```
 
+**Passwort vergessen:** Damit der Link aus der E-Mail funktioniert, in Supabase unter Authentication > URL Configuration die Site URL auf `https://elpatronink.github.io/studio/` setzen und bei Redirect URLs `https://elpatronink.github.io/**` eintragen.
+
+**Kunden antworten:** In der Studio-App bei jedem Termin die Knöpfe WhatsApp / E-Mail / SMS. Der Text enthält Termin, Status und einen Link, der beim Kunden direkt „Meine Termine“ öffnet.
+
 ---
 
 ## Ursprüngliche Anleitung

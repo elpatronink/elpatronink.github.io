@@ -19,6 +19,8 @@
 .sbar{display:flex;align-items:center;gap:12px;padding:14px 0}
 .sbar .logo{width:44px;height:44px;flex:none;border-radius:var(--r);object-fit:contain}
 .sbar h1{font-size:24px}
+.sbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.sbar{flex-wrap:wrap;gap:10px}.sbar>div{flex:1 1 calc(100% - 60px)!important}.sbar>.btn{flex:1 1 0;padding-left:6px;padding-right:6px}}
 /* Wochenkalender */
 .wk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.wk-h h3{margin-right:auto}
 .wk{display:grid;grid-template-columns:44px repeat(var(--cols),minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
@@ -98,7 +100,8 @@ function confirmLeave(){if(S.dirty){toast("Ungespeicherte Änderungen wurden ver
 /* ---------- Anmeldung ---------- */
 function vLogin(err){chrome();app.innerHTML=`<div class="login card"><h2>Studio-Anmeldung</h2>${API.live?"":'<p class="mut small">Demo-Modus: Es ist noch keine Datenbank verbunden. Jede Eingabe funktioniert, die Daten bleiben in diesem Browser.</p>'}
   <form id="lf"><label for="le">E-Mail</label><input id="le" type="email" autocomplete="username"><label for="lp">Passwort</label><input id="lp" type="password" autocomplete="current-password">
-  ${err?`<p style="color:var(--acc)">${esc(err)}</p>`:""}<p><button class="btn" style="width:100%">Anmelden</button></p></form><p class="small" style="text-align:center;margin:4px 0 0"><a href="../">← Zurück zur Kundenseite</a></p></div>${TTInstall.standalone()?"":`<p class="mut small" style="text-align:center;max-width:380px;margin:-4vh auto 0">Tipp: Installiere die Studio-App auf deinem Handy, dann hast du Termine und Anfragen immer dabei. <a href="#" data-getapp>So geht’s</a></p>`}`;
+  ${err?`<p style="color:var(--acc)">${esc(err)}</p>`:""}<p><button class="btn" style="width:100%">Anmelden</button></p></form><p class="small" style="text-align:center;margin:4px 0 0"><a href="#" id="forgot">Passwort vergessen?</a> · <a href="../">← Zur Kundenseite</a></p></div>${TTInstall.standalone()?"":`<p class="mut small" style="text-align:center;max-width:380px;margin:-4vh auto 0">Tipp: Installiere die Studio-App auf deinem Handy, dann hast du Termine und Anfragen immer dabei. <a href="#" data-getapp>So geht’s</a></p>`}`;
+  $("#forgot").onclick=e=>{e.preventDefault();vForgot($("#le").value.trim())};
   $("#lf").onsubmit=async e=>{e.preventDefault();try{const s=await API.signIn($("#le").value.trim(),$("#lp").value);if(!s||!s.admin){await API.signOut();vLogin("Dieses Konto ist nicht als Studio freigeschaltet.");return}S.me=s;await loadAll();route()}catch(x){vLogin("Anmeldung fehlgeschlagen. E-Mail oder Passwort prüfen.")}}}
 
 /* ---------- Daten ---------- */
@@ -108,6 +111,14 @@ async function loadAll(){try{S.cfg=await API.getConfig()}catch(e){}await loadBk(
 const byId=id=>S.bk.find(b=>b.id===id);
 async function setStatus(id,st){try{await API.updateBooking(id,{status:st});const b=byId(id);if(b)b.status=st;toast("Status: "+STL[st]);chrome();return true}catch(e){toast("Ändern fehlgeschlagen: "+e.message);return false}}
 
+/* Antwort an den Kunden per WhatsApp oder E-Mail: fertiger Text mit Termin, Status und Link zu "Meine Termine" */
+function replyText(b){const n=(b.name||"").split(" ")[0],when=dateLL(b.date)+" um "+b.time+" Uhr",link=new URL("../",location.href).href+"?c="+encodeURIComponent(b.id)+"&e="+encodeURIComponent(b.email)+"#meine";
+  const t={ok:`deine Anfrage für „${b.type_name}“ am ${when} ist bestätigt. Ich freu mich auf dich!`,storno:`leider klappt der Termin „${b.type_name}“ am ${when} nicht. Buch dir gern einen neuen Termin.`,done:`danke für deinen Besuch! Gute Heilung und schick mir gern ein Foto, wenn alles verheilt ist.`}[b.status]||`danke für deine Anfrage für „${b.type_name}“ am ${when}. Ich schau sie mir an und melde mich.`;
+  return `Hey ${n}, ${t}\n\nDein Termin, Status und Nachrichten: ${link}\nBuchungscode: ${b.id}\n\n${S.cfg.name}`}
+function waNum(p){let d=String(p||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d="49"+d.slice(1);return d.length>=8?d:""}
+function replyBtns(b){const t=replyText(b),w=waNum(b.phone);
+  return `<div class="row" style="margin-top:12px"><span class="mut small" style="width:100%">Kunde benachrichtigen:</span>${w?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(t)}">WhatsApp</a>`:""}${b.email?`<a class="btn sm ${w?"ghost":""}" href="mailto:${esc(b.email)}?subject=${encodeURIComponent(S.cfg.name+": dein Termin ("+b.id+")")}&body=${encodeURIComponent(t)}">E-Mail</a>`:""}${b.phone?`<a class="btn sm ghost" href="sms:${esc(b.phone)}?&body=${encodeURIComponent(t)}">SMS</a>`:""}</div>`}
+
 /* Detailkarte für einen Termin (Kalender und Anfragen) */
 function detail(el,b,after){const r=[["Name",b.name],["E-Mail",b.email],["Telefon",b.phone],["Größe",b.size],["Stelle",b.place],["Idee",b.idea],["Code",b.id]].filter(x=>x[1]);
   el.innerHTML=`<div class="card fade"><div class="row"><h3>${esc(b.type_name)}</h3><span class="sp"></span><span class="pill st-${esc(b.status)}">${esc(STL[b.status]||b.status)}</span></div>
@@ -115,6 +126,7 @@ function detail(el,b,after){const r=[["Name",b.name],["E-Mail",b.email],["Telefo
   <div class="small" style="margin-top:8px">${r.map(([k,v])=>`<div><span class="mut">${k}:</span> ${k==="E-Mail"?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:k==="Telefon"?`<a href="tel:${esc(v)}">${esc(v)}</a>`:esc(v)}</div>`).join("")}</div>
   <label for="nt">Interne Notiz (sieht nur das Studio)</label><textarea id="nt" style="min-height:60px">${esc(b.note||"")}</textarea>
   <div class="row" style="margin-top:10px">${b.status!=="ok"&&b.status!=="done"?'<button class="btn sm" data-s="ok">Bestätigen</button>':""}${b.status!=="storno"&&b.status!=="done"?'<button class="btn sm ghost" data-s="storno">Absagen</button>':""}${b.status==="ok"?'<button class="btn sm ghost" data-s="done">Erledigt</button>':""}${b.status==="storno"?'<button class="btn sm ghost" data-s="neu">Wieder öffnen</button>':""}<span class="sp"></span><button class="btn sm ghost" id="del">Löschen</button></div>
+  ${replyBtns(b)}
   ${b.email?'<div class="chat" id="dchat"></div>':""}</div>`;
   el.querySelectorAll("[data-s]").forEach(x=>x.onclick=async()=>{if(await setStatus(b.id,x.dataset.s))after()});
   const nt=el.querySelector("#nt");nt.onchange=async()=>{try{await API.updateBooking(b.id,{note:nt.value});b.note=nt.value;toast("Notiz gespeichert.")}catch(e){toast("Notiz nicht gespeichert.")}};
@@ -276,8 +288,31 @@ function drawDesign(){const d=S.draft,el=$("#dctl");if(!el)return;
   bindSave(()=>{drawDesign();pushPreview()});if(S.dirty)$("#dirty").textContent="Nicht gespeicherte Änderungen"}
 
 /* ---------- Start ---------- */
+/* ---------- Passwort vergessen / neues Passwort ---------- */
+function vForgot(mail,msg){chrome();app.innerHTML=`<div class="login card"><h2>Passwort vergessen</h2><p class="mut small">Gib die E-Mail deines Studio-Kontos ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst.</p>
+  <form id="ff"><label for="fe">E-Mail</label><input id="fe" type="email" autocomplete="username" value="${esc(mail||"")}">${msg?`<p class="small" style="color:var(--acc)">${esc(msg)}</p>`:""}
+  <p><button class="btn" style="width:100%">Link schicken</button></p></form><p class="small" style="text-align:center;margin:4px 0 0"><a href="#" id="back">← Zurück zur Anmeldung</a></p></div>`;
+  $("#back").onclick=e=>{e.preventDefault();vLogin()};
+  $("#ff").onsubmit=async e=>{e.preventDefault();const m=$("#fe").value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){vForgot(m,"Bitte eine gültige E-Mail eingeben.");return}
+    const b=$("#ff button");b.disabled=true;b.textContent="Wird gesendet …";
+    try{await API.resetPassword(m)}catch(x){vForgot(m,/rate|limit|seconds/i.test(x.message)?"Zu viele Versuche. Bitte in ein paar Minuten nochmal.":"Senden hat nicht geklappt. Bitte später nochmal versuchen.");return}
+    app.innerHTML=`<div class="login card"><h2>Link ist unterwegs</h2><p>Wenn es zu <b>${esc(m)}</b> ein Studio-Konto gibt, kommt gleich eine E-Mail mit einem Link. Tippe darauf und leg ein neues Passwort fest.</p><p class="mut small">Nichts angekommen? Schau im Spam-Ordner nach. Der Link gilt 1 Stunde.</p><p><button class="btn ghost" style="width:100%" id="back2">Zurück zur Anmeldung</button></p></div>`;
+    $("#back2").onclick=()=>vLogin()}}
+function vNewPw(err){chrome();app.innerHTML=`<div class="login card"><h2>Neues Passwort</h2><p class="mut small">Mindestens 8 Zeichen.</p>
+  <form id="nf"><label for="n1">Neues Passwort</label><input id="n1" type="password" autocomplete="new-password"><label for="n2">Nochmal eingeben</label><input id="n2" type="password" autocomplete="new-password">
+  ${err?`<p class="small" style="color:var(--acc)">${esc(err)}</p>`:""}<p><button class="btn" style="width:100%">Passwort speichern</button></p></form></div>`;
+  $("#nf").onsubmit=async e=>{e.preventDefault();const a=$("#n1").value,b=$("#n2").value;
+    if(a.length<8){vNewPw("Das Passwort braucht mindestens 8 Zeichen.");return}if(a!==b){vNewPw("Die beiden Passwörter sind nicht gleich.");return}
+    try{await API.setPassword(a)}catch(x){vNewPw(/different|same/i.test(x.message)?"Bitte ein anderes Passwort als das alte wählen.":"Speichern hat nicht geklappt. Fordere bitte einen neuen Link an.");return}
+    toast("Passwort geändert.");start()}}
+let RECOVERY=/type=recovery/.test(location.hash);
+const AUTHERR=/error_code=|error_description=/.test(location.hash)?decodeURIComponent((location.hash.match(/error_description=([^&]*)/)||[])[1]||"").replace(/\+/g," "):"";
+if(AUTHERR||RECOVERY)history.replaceState(null,"",location.pathname);
+API.onRecovery(()=>{RECOVERY=true;vNewPw()});
 async function start(){try{S.cfg=await API.getConfig()}catch(e){}applyTheme(S.cfg,{nav:"unten"});
   let s=null;try{s=await API.session()}catch(e){}
+  if(RECOVERY&&s){RECOVERY=false;vNewPw();return}
+  if(AUTHERR&&!s){vForgot("",/expired|invalid/i.test(AUTHERR)?"Der Link ist abgelaufen oder wurde schon benutzt. Fordere hier einfach einen neuen an.":"Der Link hat nicht funktioniert. Fordere hier einen neuen an.");return}
   if(!s||!s.admin){S.me=null;vLogin(s&&!s.admin?"Dieses Konto ist nicht als Studio freigeschaltet.":"");return}
   S.me=s;await loadBk();route()}
 setInterval(()=>{if(S.me&&!document.hidden)loadBk()},45000);
